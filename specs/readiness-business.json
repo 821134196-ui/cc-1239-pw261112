@@ -1,0 +1,23 @@
+{
+  "contract": {
+    "name": "order-service-readiness-v2-business-request",
+    "service_name": "order-service",
+    "require_process": true,
+    "port": 8080,
+    "request_classes": ["business.order"],
+    "freshness_ticks": 4,
+    "critical_request": "business.order"
+  },
+  "nodes": [
+    {"node_id": "modern-a", "generation": "modern", "label": "第二代节点 A（支持请求探针）"},
+    {"node_id": "legacy-a", "generation": "legacy", "label": "第一代节点 A（仅进程+端口）"},
+    {"node_id": "modern-b", "generation": "modern", "label": "第二代节点 B（支持请求探针）"},
+    {"node_id": "legacy-b", "generation": "legacy", "label": "第一代节点 B（仅进程+端口）"},
+    {"node_id": "modern-c", "generation": "modern", "label": "第二代节点 C（支持请求探针）"},
+    {"node_id": "legacy-c", "generation": "legacy", "label": "第一代节点 C（仅进程+端口）"}
+  ],
+  "compile_policy": {
+    "allow_degraded_fallback": true,
+    "deny_degraded_for_release": false
+  }
+}

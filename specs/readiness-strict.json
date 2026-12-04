@@ -1,0 +1,19 @@
+{
+  "contract": {
+    "name": "order-service-readiness-strict-business",
+    "service_name": "order-service",
+    "require_process": true,
+    "port": 8080,
+    "request_classes": ["business.order"],
+    "freshness_ticks": 4,
+    "critical_request": "business.order"
+  },
+  "nodes": [
+    {"node_id": "modern-a", "generation": "modern"},
+    {"node_id": "legacy-a", "generation": "legacy"}
+  ],
+  "compile_policy": {
+    "allow_degraded_fallback": true,
+    "deny_degraded_for_release": true
+  }
+}

@@ -1,0 +1,5576 @@
+{
+  "scenario_name": "两代混跑-部分探针迟到-v2业务故障",
+  "reports": {
+    "probe_first": {
+      "strategy": "probe_first",
+      "scenario": "两代混跑-部分探针迟到-v2业务故障",
+      "outcome": "blocked_rolled_back",
+      "ticks": 26,
+      "publisher_policy": {
+        "freshness_ticks": 4,
+        "epoch_fencing": true,
+        "strict_business_count": true,
+        "unknown_as_healthy": false,
+        "gate_timeout_ticks": 6,
+        "degraded_gate_allowed": true
+      },
+      "compile_policy": {
+        "allow_degraded_fallback": true,
+        "deny_degraded_for_release": false
+      },
+      "first_upgrade_tick": 4,
+      "first_detect_tick": 7,
+      "detection_delay_ticks": 3,
+      "swap_tick": null,
+      "rollback_start_tick": 8,
+      "recovered_tick": 11,
+      "batches_total": 3,
+      "batches_upgraded": 1,
+      "batches_gated": 0,
+      "traffic_window_ticks": 23,
+      "requests_offered": 138,
+      "requests_routed": 138,
+      "requests_failed": 0,
+      "requests_dropped": 0,
+      "misclassified_business_dead_node_ticks": 0,
+      "misclass_samples": [],
+      "compiler_verdicts": {
+        "logically_equivalent": 3,
+        "explicit_degradation": 3
+      },
+      "compiled_plans": {
+        "modern-a": {
+          "node_id": "modern-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-a": {
+          "node_id": "legacy-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-b": {
+          "node_id": "modern-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-b": {
+          "node_id": "legacy-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-c": {
+          "node_id": "modern-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-c": {
+          "node_id": "legacy-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        }
+      },
+      "bootstrap_plans": {},
+      "gate_decisions": [
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "hold",
+          "tick": 4,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "process_port: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "hold",
+          "tick": 5,
+          "elapsed": 1,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "process_port: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "hold",
+          "tick": 6,
+          "elapsed": 2,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=2）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "healthy",
+              "certification": "proxy_only",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（proxy_only）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "block",
+          "tick": 7,
+          "elapsed": 3,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 出现确认失败探针：['modern-a']，其中业务能力丢失：['modern-a']"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "unhealthy",
+              "certification": "none",
+              "business_dead": true,
+              "failed_step": "request:business.order",
+              "reasons": [
+                "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "healthy",
+              "certification": "proxy_only",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（proxy_only）"
+              ]
+            }
+          }
+        }
+      ],
+      "verdict_ledger_counts": {
+        "explicit_degradation;logically_equivalent": 1,
+        "healthy": 8,
+        "stale_epoch": 10,
+        "hold": 3,
+        "unhealthy": 1,
+        "block": 1,
+        "cannot_release": 1
+      },
+      "series": [
+        {
+          "tick": 0,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 1,
+          "unhealthy": 0,
+          "unknown": 5,
+          "business_confirmed": 0,
+          "proxy_only": 1,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 1,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 2,
+          "unhealthy": 0,
+          "unknown": 4,
+          "business_confirmed": 0,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 2,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 3,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 4,
+          "phase": "settle",
+          "routable": 2,
+          "healthy": 4,
+          "unhealthy": 0,
+          "unknown": 2,
+          "business_confirmed": 2,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 5,
+          "phase": "settle",
+          "routable": 2,
+          "healthy": 4,
+          "unhealthy": 0,
+          "unknown": 2,
+          "business_confirmed": 2,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 6,
+          "phase": "settle",
+          "routable": 2,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 7,
+          "phase": "rollback_pending",
+          "routable": 2,
+          "healthy": 5,
+          "unhealthy": 1,
+          "unknown": 0,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 8,
+          "phase": "rollback_settle",
+          "routable": 2,
+          "healthy": 4,
+          "unhealthy": 0,
+          "unknown": 2,
+          "business_confirmed": 2,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 9,
+          "phase": "rollback_settle",
+          "routable": 2,
+          "healthy": 4,
+          "unhealthy": 0,
+          "unknown": 2,
+          "business_confirmed": 2,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 10,
+          "phase": "rollback_settle",
+          "routable": 2,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 11,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 12,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 13,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 14,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 15,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 16,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 17,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 18,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 19,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 20,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 21,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 22,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 23,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 24,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 25,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 26,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "category": "compile",
+          "message": "下发探针计划（先换探针：按节点能力编译并下发 v2 业务请求探针）：6 个节点，判定集合=['explicit_degradation', 'logically_equivalent']",
+          "node_id": null,
+          "verdict": "explicit_degradation;logically_equivalent",
+          "data": {
+            "plans": {
+              "modern-a": {
+                "node_id": "modern-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-a": {
+                "node_id": "legacy-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-b": {
+                "node_id": "modern-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-b": {
+                "node_id": "legacy-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-c": {
+                "node_id": "modern-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-c": {
+                "node_id": "legacy-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 2,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 2,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-b",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 2,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 3,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：modern-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：legacy-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 4,
+          "category": "rollout",
+          "message": "升级批次 1：['modern-a', 'legacy-a'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 0,
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ]
+          }
+        },
+        {
+          "tick": 4,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@1, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 1,
+            "arrive_tick": 4,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 4,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@2, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 2,
+            "arrive_tick": 4,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 4,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "hold",
+            "tick": 4,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "process_port: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 5,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@2, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 2,
+            "arrive_tick": 5,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 5,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@3, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 3,
+            "arrive_tick": 5,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 5,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "hold",
+            "tick": 5,
+            "elapsed": 1,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）; legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "process_port: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 6,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@3, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 3,
+            "arrive_tick": 6,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 6,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 6,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=2）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "hold",
+            "tick": 6,
+            "elapsed": 2,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=2）：modern-a: request:business.order: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "request:business.order: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "healthy",
+                "certification": "proxy_only",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（proxy_only）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 7,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-a",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 7,
+          "category": "gate",
+          "message": "闸门判定 block：批次 ['modern-a', 'legacy-a'] 出现确认失败探针：['modern-a']，其中业务能力丢失：['modern-a']",
+          "node_id": null,
+          "verdict": "block",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "block",
+            "tick": 7,
+            "elapsed": 3,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 出现确认失败探针：['modern-a']，其中业务能力丢失：['modern-a']"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "unhealthy",
+                "certification": "none",
+                "business_dead": true,
+                "failed_step": "request:business.order",
+                "reasons": [
+                  "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "healthy",
+                "certification": "proxy_only",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（proxy_only）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 7,
+          "category": "report",
+          "message": "滚动闸门判定 CANNOT_RELEASE：停止后续批次，已升级批次 ['legacy-a', 'modern-a'] 准备回滚",
+          "node_id": null,
+          "verdict": "cannot_release",
+          "data": {}
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 8,
+          "category": "remediation",
+          "message": "回滚批次：['legacy-a', 'modern-a'] -> v1（共 2 副本）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "modern-a"
+            ]
+          }
+        },
+        {
+          "tick": 8,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@5, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 5,
+            "arrive_tick": 8,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 8,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@6, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 6,
+            "arrive_tick": 8,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 9,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@6, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 6,
+            "arrive_tick": 9,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 9,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@7, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 7,
+            "arrive_tick": 9,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 10,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@7, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 7,
+            "arrive_tick": 10,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 10,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "remediation",
+          "message": "回滚后 2 个副本的探针全部恢复通过，业务能力恢复",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "modern-a"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "演练中触发 CANNOT_RELEASE 闸门/评估，已执行回滚；misclassified_business_dead_node_ticks 是核心安全指标。"
+      ]
+    },
+    "service_first": {
+      "strategy": "service_first",
+      "scenario": "两代混跑-部分探针迟到-v2业务故障",
+      "outcome": "blocked_rolled_back",
+      "ticks": 26,
+      "publisher_policy": {
+        "freshness_ticks": 4,
+        "epoch_fencing": true,
+        "strict_business_count": true,
+        "unknown_as_healthy": false,
+        "gate_timeout_ticks": 6,
+        "degraded_gate_allowed": true
+      },
+      "compile_policy": {
+        "allow_degraded_fallback": true,
+        "deny_degraded_for_release": false
+      },
+      "first_upgrade_tick": 1,
+      "first_detect_tick": 10,
+      "detection_delay_ticks": 9,
+      "swap_tick": 8,
+      "rollback_start_tick": 11,
+      "recovered_tick": 14,
+      "batches_total": 3,
+      "batches_upgraded": 3,
+      "batches_gated": 3,
+      "traffic_window_ticks": 26,
+      "requests_offered": 156,
+      "requests_routed": 126,
+      "requests_failed": 26,
+      "requests_dropped": 30,
+      "misclassified_business_dead_node_ticks": 25,
+      "misclass_samples": [
+        {
+          "tick": 1,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 2,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 3,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 3,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 4,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 4,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 4,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 4,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 5,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 5,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 5,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 5,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 5,
+          "node": "modern-c",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "modern-c",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-c",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "modern-c",
+          "verdict": "healthy",
+          "certification": "process_port"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-c",
+          "verdict": "healthy",
+          "certification": "process_port"
+        }
+      ],
+      "compiler_verdicts": {
+        "logically_equivalent": 3,
+        "explicit_degradation": 3
+      },
+      "compiled_plans": {
+        "modern-a": {
+          "node_id": "modern-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-a": {
+          "node_id": "legacy-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-b": {
+          "node_id": "modern-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-b": {
+          "node_id": "legacy-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-c": {
+          "node_id": "modern-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-c": {
+          "node_id": "legacy-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        }
+      },
+      "bootstrap_plans": {
+        "modern-a": {
+          "node_id": "modern-a",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "legacy-a": {
+          "node_id": "legacy-a",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-b": {
+          "node_id": "modern-b",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "legacy-b": {
+          "node_id": "legacy-b",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-c": {
+          "node_id": "modern-c",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "legacy-c": {
+          "node_id": "legacy-c",
+          "contract_name": "order-service-readiness-v1-process-port",
+          "assurance": "process_port",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [],
+          "uncovered_requests": [],
+          "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        }
+      },
+      "gate_decisions": [
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "hold",
+          "tick": 1,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "process_port: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "hold",
+          "tick": 2,
+          "elapsed": 1,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "process_port: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "go",
+          "tick": 3,
+          "elapsed": 2,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 全部副本证据充分且通过（['modern-a', 'legacy-a']）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-b",
+            "legacy-b"
+          ],
+          "verdict": "go",
+          "tick": 4,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-b', 'legacy-b'] 全部副本证据充分且通过（['modern-b', 'legacy-b']）"
+          ],
+          "health": {
+            "modern-b": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-b": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-c",
+            "legacy-c"
+          ],
+          "verdict": "hold",
+          "tick": 5,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-c', 'legacy-c'] 探针证据未到齐，继续等待（elapsed=0）：legacy-c: process_port: 尚无到达的观测（探针迟到/未执行）"
+          ],
+          "health": {
+            "modern-c": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-c": {
+              "verdict": "unknown",
+              "certification": "none",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "process_port: 尚无到达的观测（探针迟到/未执行）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-c",
+            "legacy-c"
+          ],
+          "verdict": "go",
+          "tick": 6,
+          "elapsed": 1,
+          "reasons": [
+            "批次 ['modern-c', 'legacy-c'] 全部副本证据充分且通过（['modern-c', 'legacy-c']）"
+          ],
+          "health": {
+            "modern-c": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            },
+            "legacy-c": {
+              "verdict": "healthy",
+              "certification": "process_port",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（process_port）"
+              ]
+            }
+          }
+        }
+      ],
+      "verdict_ledger_counts": {
+        "logically_equivalent": 1,
+        "hold": 3,
+        "healthy": 8,
+        "stale_epoch": 12,
+        "go": 6,
+        "explicit_degradation;logically_equivalent": 1,
+        "explicit_degradation": 1,
+        "unhealthy": 2,
+        "cannot_release": 1
+      },
+      "series": [
+        {
+          "tick": 0,
+          "phase": "rollout",
+          "routable": 0,
+          "healthy": 4,
+          "unhealthy": 0,
+          "unknown": 2,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 4,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 1,
+          "phase": "rollout",
+          "routable": 5,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 5,
+          "offered": 6,
+          "routed": 6,
+          "failed": 1,
+          "dropped": 0,
+          "misclassified_dead": 1
+        },
+        {
+          "tick": 2,
+          "phase": "rollout",
+          "routable": 5,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 5,
+          "offered": 6,
+          "routed": 6,
+          "failed": 1,
+          "dropped": 0,
+          "misclassified_dead": 1
+        },
+        {
+          "tick": 3,
+          "phase": "rollout",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 6,
+          "offered": 6,
+          "routed": 6,
+          "failed": 2,
+          "dropped": 0,
+          "misclassified_dead": 2
+        },
+        {
+          "tick": 4,
+          "phase": "rollout",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 6,
+          "offered": 6,
+          "routed": 6,
+          "failed": 4,
+          "dropped": 0,
+          "misclassified_dead": 4
+        },
+        {
+          "tick": 5,
+          "phase": "rollout",
+          "routable": 5,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 5,
+          "offered": 6,
+          "routed": 6,
+          "failed": 6,
+          "dropped": 0,
+          "misclassified_dead": 5
+        },
+        {
+          "tick": 6,
+          "phase": "await_swap",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 6,
+          "offered": 6,
+          "routed": 6,
+          "failed": 6,
+          "dropped": 0,
+          "misclassified_dead": 6
+        },
+        {
+          "tick": 7,
+          "phase": "await_swap",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 0,
+          "process_port_healthy": 6,
+          "offered": 6,
+          "routed": 6,
+          "failed": 6,
+          "dropped": 0,
+          "misclassified_dead": 6
+        },
+        {
+          "tick": 8,
+          "phase": "verify_new_probes",
+          "routable": 0,
+          "healthy": 3,
+          "unhealthy": 0,
+          "unknown": 3,
+          "business_confirmed": 0,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 6,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 9,
+          "phase": "verify_new_probes",
+          "routable": 0,
+          "healthy": 3,
+          "unhealthy": 0,
+          "unknown": 3,
+          "business_confirmed": 0,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 6,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 10,
+          "phase": "rollback_pending",
+          "routable": 0,
+          "healthy": 3,
+          "unhealthy": 2,
+          "unknown": 1,
+          "business_confirmed": 0,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 6,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 11,
+          "phase": "rollback_settle",
+          "routable": 0,
+          "healthy": 1,
+          "unhealthy": 0,
+          "unknown": 5,
+          "business_confirmed": 0,
+          "proxy_only": 1,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 6,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 12,
+          "phase": "rollback_settle",
+          "routable": 0,
+          "healthy": 2,
+          "unhealthy": 0,
+          "unknown": 4,
+          "business_confirmed": 0,
+          "proxy_only": 2,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 6,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 13,
+          "phase": "rollback_settle",
+          "routable": 2,
+          "healthy": 5,
+          "unhealthy": 0,
+          "unknown": 1,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 14,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 15,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 16,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 17,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 18,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 19,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 20,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 21,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 22,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 23,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 24,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 25,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 26,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "category": "compile",
+          "message": "下发探针计划（先迁服务：集群维持旧版「进程+端口」组合探针）：6 个节点，判定集合=['logically_equivalent']",
+          "node_id": null,
+          "verdict": "logically_equivalent",
+          "data": {
+            "plans": {
+              "modern-a": {
+                "node_id": "modern-a",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "legacy-a": {
+                "node_id": "legacy-a",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-b": {
+                "node_id": "modern-b",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "legacy-b": {
+                "node_id": "legacy-b",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-c": {
+                "node_id": "modern-c",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；modern 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "legacy-c": {
+                "node_id": "legacy-c",
+                "contract_name": "order-service-readiness-v1-process-port",
+                "assurance": "process_port",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [],
+                "uncovered_requests": [],
+                "rationale": "经典就绪契约仅要求进程存活且端口监听；legacy 节点的进程+端口组合探针与契约语义一一对应。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：modern-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 1,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：legacy-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 1,
+          "category": "rollout",
+          "message": "升级批次 1：['modern-a', 'legacy-a'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 0,
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ]
+          }
+        },
+        {
+          "tick": 1,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "hold",
+            "tick": 1,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=0）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "process_port: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 1,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "process_port",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（process_port）"
+            ]
+          }
+        },
+        {
+          "tick": 2,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@0, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 0,
+            "arrive_tick": 2,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 2,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "hold",
+            "tick": 2,
+            "elapsed": 1,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 探针证据未到齐，继续等待（elapsed=1）：legacy-a: process_port: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "process_port: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 3,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "process_port",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（process_port）"
+            ]
+          }
+        },
+        {
+          "tick": 3,
+          "category": "gate",
+          "message": "闸门判定 go：批次 ['modern-a', 'legacy-a'] 全部副本证据充分且通过（['modern-a', 'legacy-a']）",
+          "node_id": null,
+          "verdict": "go",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "go",
+            "tick": 3,
+            "elapsed": 2,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 全部副本证据充分且通过（['modern-a', 'legacy-a']）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 3,
+          "category": "gate",
+          "message": "批次 1 过闸（go），累计 gated=1",
+          "node_id": null,
+          "verdict": "go",
+          "data": {}
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 2/3：modern-b -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-b",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 2/3：legacy-b -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-b",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 4,
+          "category": "rollout",
+          "message": "升级批次 2：['modern-b', 'legacy-b'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 1,
+            "batch": [
+              "modern-b",
+              "legacy-b"
+            ]
+          }
+        },
+        {
+          "tick": 4,
+          "category": "gate",
+          "message": "闸门判定 go：批次 ['modern-b', 'legacy-b'] 全部副本证据充分且通过（['modern-b', 'legacy-b']）",
+          "node_id": null,
+          "verdict": "go",
+          "data": {
+            "batch": [
+              "modern-b",
+              "legacy-b"
+            ],
+            "verdict": "go",
+            "tick": 4,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-b', 'legacy-b'] 全部副本证据充分且通过（['modern-b', 'legacy-b']）"
+            ],
+            "health": {
+              "modern-b": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-b": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 4,
+          "category": "gate",
+          "message": "批次 2 过闸（go），累计 gated=2",
+          "node_id": null,
+          "verdict": "go",
+          "data": {}
+        },
+        {
+          "tick": 5,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 3/3：modern-c -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-c",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 5,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 3/3：legacy-c -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-c",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 5,
+          "category": "rollout",
+          "message": "升级批次 3：['modern-c', 'legacy-c'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 2,
+            "batch": [
+              "modern-c",
+              "legacy-c"
+            ]
+          }
+        },
+        {
+          "tick": 5,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@4, epoch=0）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-c",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 4,
+            "arrive_tick": 5,
+            "epoch": 0,
+            "floor": 1
+          }
+        },
+        {
+          "tick": 5,
+          "category": "gate",
+          "message": "闸门判定 hold：批次 ['modern-c', 'legacy-c'] 探针证据未到齐，继续等待（elapsed=0）：legacy-c: process_port: 尚无到达的观测（探针迟到/未执行）",
+          "node_id": null,
+          "verdict": "hold",
+          "data": {
+            "batch": [
+              "modern-c",
+              "legacy-c"
+            ],
+            "verdict": "hold",
+            "tick": 5,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-c', 'legacy-c'] 探针证据未到齐，继续等待（elapsed=0）：legacy-c: process_port: 尚无到达的观测（探针迟到/未执行）"
+            ],
+            "health": {
+              "modern-c": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-c": {
+                "verdict": "unknown",
+                "certification": "none",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "process_port: 尚无到达的观测（探针迟到/未执行）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 6,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "process_port",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（process_port）"
+            ]
+          }
+        },
+        {
+          "tick": 6,
+          "category": "gate",
+          "message": "闸门判定 go：批次 ['modern-c', 'legacy-c'] 全部副本证据充分且通过（['modern-c', 'legacy-c']）",
+          "node_id": null,
+          "verdict": "go",
+          "data": {
+            "batch": [
+              "modern-c",
+              "legacy-c"
+            ],
+            "verdict": "go",
+            "tick": 6,
+            "elapsed": 1,
+            "reasons": [
+              "批次 ['modern-c', 'legacy-c'] 全部副本证据充分且通过（['modern-c', 'legacy-c']）"
+            ],
+            "health": {
+              "modern-c": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              },
+              "legacy-c": {
+                "verdict": "healthy",
+                "certification": "process_port",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（process_port）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 6,
+          "category": "gate",
+          "message": "批次 3 过闸（go），累计 gated=3",
+          "node_id": null,
+          "verdict": "go",
+          "data": {}
+        },
+        {
+          "tick": 6,
+          "category": "rollout",
+          "message": "全部 3 批服务迁移在旧进程+端口口径下完成；将于 t=8 换探针",
+          "node_id": null,
+          "verdict": null,
+          "data": {}
+        },
+        {
+          "tick": 8,
+          "category": "compile",
+          "message": "下发探针计划（先迁服务已完成：此时才按能力下发 v2 业务请求探针）：6 个节点，判定集合=['explicit_degradation', 'logically_equivalent']",
+          "node_id": null,
+          "verdict": "explicit_degradation;logically_equivalent",
+          "data": {
+            "plans": {
+              "modern-a": {
+                "node_id": "modern-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-a": {
+                "node_id": "legacy-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-b": {
+                "node_id": "modern-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-b": {
+                "node_id": "legacy-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-c": {
+                "node_id": "modern-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-c": {
+                "node_id": "legacy-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 8,
+          "category": "compile",
+          "message": "换探针编译完成，整队判定 explicit_degradation：{'logically_equivalent': 3, 'explicit_degradation': 3}",
+          "node_id": null,
+          "verdict": "explicit_degradation",
+          "data": {}
+        },
+        {
+          "tick": 10,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-b",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 10,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-c",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 10,
+          "category": "report",
+          "message": "换探针后请求级探针确认业务能力丢失 ['modern-b', 'modern-c']；旧进程+端口探针在迁移窗口内曾把这些副本计为健康——CANNOT_RELEASE，触发回滚",
+          "node_id": null,
+          "verdict": "cannot_release",
+          "data": {
+            "dead_confirmed": [
+              "modern-b",
+              "modern-c"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-b",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-c",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-b",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-c",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": true
+          }
+        },
+        {
+          "tick": 11,
+          "category": "remediation",
+          "message": "回滚批次：['legacy-a', 'legacy-b', 'legacy-c', 'modern-a', 'modern-b', 'modern-c'] -> v1（共 6 副本）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "legacy-b",
+              "legacy-c",
+              "modern-a",
+              "modern-b",
+              "modern-c"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@8, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 8,
+            "arrive_tick": 11,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 11,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@9, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 9,
+            "arrive_tick": 11,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 11,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@9, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-b",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 9,
+            "arrive_tick": 11,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 11,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@9, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-c",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 9,
+            "arrive_tick": 11,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 11,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@10, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-c",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 10,
+            "arrive_tick": 11,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 12,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@9, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 9,
+            "arrive_tick": 12,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 12,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 process_port（exec@10, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "legacy-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "process_port",
+            "exec_tick": 10,
+            "arrive_tick": 12,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 12,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@10, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-b",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 10,
+            "arrive_tick": 12,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 12,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@10, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-c",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 10,
+            "arrive_tick": 12,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 12,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 13,
+          "category": "probe",
+          "message": "迟到的旧纪元探针 request:business.order（exec@10, epoch=1）到达，被 epoch 栅栏丢弃，不用于认证当前版本",
+          "node_id": "modern-a",
+          "verdict": "stale_epoch",
+          "data": {
+            "step_key": "request:business.order",
+            "exec_tick": 10,
+            "arrive_tick": 13,
+            "epoch": 1,
+            "floor": 2
+          }
+        },
+        {
+          "tick": 13,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "legacy-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "proxy_only",
+            "failed_step": null,
+            "reasons": [
+              "全部 1 个探针步骤新鲜通过（proxy_only）"
+            ]
+          }
+        },
+        {
+          "tick": 13,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-b",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 13,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 14,
+          "category": "publish",
+          "message": "健康状态迁移 unknown -> healthy",
+          "node_id": "modern-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 14,
+          "category": "remediation",
+          "message": "回滚后 6 个副本的探针全部恢复通过，业务能力恢复",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "legacy-b",
+              "legacy-c",
+              "modern-a",
+              "modern-b",
+              "modern-c"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "演练中触发 CANNOT_RELEASE 闸门/评估，已执行回滚；misclassified_business_dead_node_ticks 是核心安全指标。"
+      ]
+    },
+    "strict_refused": {
+      "strategy": "probe_first",
+      "scenario": "两代混跑-部分探针迟到-v2业务故障",
+      "outcome": "refused",
+      "ticks": 0,
+      "publisher_policy": {
+        "freshness_ticks": 4,
+        "epoch_fencing": true,
+        "strict_business_count": true,
+        "unknown_as_healthy": false,
+        "gate_timeout_ticks": 6,
+        "degraded_gate_allowed": true
+      },
+      "compile_policy": {
+        "allow_degraded_fallback": true,
+        "deny_degraded_for_release": true
+      },
+      "first_upgrade_tick": null,
+      "first_detect_tick": null,
+      "detection_delay_ticks": null,
+      "swap_tick": null,
+      "rollback_start_tick": null,
+      "recovered_tick": null,
+      "batches_total": 3,
+      "batches_upgraded": 0,
+      "batches_gated": 0,
+      "traffic_window_ticks": 0,
+      "requests_offered": 0,
+      "requests_routed": 0,
+      "requests_failed": 0,
+      "requests_dropped": 0,
+      "misclassified_business_dead_node_ticks": 0,
+      "misclass_samples": [],
+      "compiler_verdicts": {
+        "logically_equivalent": 3,
+        "cannot_release": 3
+      },
+      "compiled_plans": {
+        "modern-a": {
+          "node_id": "modern-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-a": {
+          "node_id": "legacy-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "cannot_release",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-a（legacy）不支持请求类 [business.order] 的探针，且发布策略禁止降级到进程+端口代理；该绑定不能发布。",
+          "deployable": false,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-b": {
+          "node_id": "modern-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-b": {
+          "node_id": "legacy-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "cannot_release",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-b（legacy）不支持请求类 [business.order] 的探针，且发布策略禁止降级到进程+端口代理；该绑定不能发布。",
+          "deployable": false,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-c": {
+          "node_id": "modern-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-c": {
+          "node_id": "legacy-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "cannot_release",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-c（legacy）不支持请求类 [business.order] 的探针，且发布策略禁止降级到进程+端口代理；该绑定不能发布。",
+          "deployable": false,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        }
+      },
+      "bootstrap_plans": {},
+      "gate_decisions": [],
+      "verdict_ledger_counts": {
+        "cannot_release": 1
+      },
+      "series": [],
+      "events": [
+        {
+          "tick": 0,
+          "category": "report",
+          "message": "规划期判定 CANNOT_RELEASE：严格策略下存在无可用探针的绑定，探针更换与服务迁移均不执行",
+          "node_id": null,
+          "verdict": "cannot_release",
+          "data": {
+            "compiler_verdicts": {
+              "logically_equivalent": 3,
+              "cannot_release": 3
+            }
+          }
+        }
+      ],
+      "notes": [
+        "编译/规划期即判定不能发布，未发生任何滚动变更。"
+      ]
+    },
+    "naive_late": {
+      "strategy": "probe_first",
+      "scenario": "两代混跑-部分探针迟到-v2业务故障",
+      "outcome": "blocked_rolled_back",
+      "ticks": 26,
+      "publisher_policy": {
+        "freshness_ticks": 4,
+        "epoch_fencing": false,
+        "strict_business_count": false,
+        "unknown_as_healthy": true,
+        "gate_timeout_ticks": 6,
+        "degraded_gate_allowed": true
+      },
+      "compile_policy": {
+        "allow_degraded_fallback": true,
+        "deny_degraded_for_release": false
+      },
+      "first_upgrade_tick": 4,
+      "first_detect_tick": 7,
+      "detection_delay_ticks": 3,
+      "swap_tick": null,
+      "rollback_start_tick": 8,
+      "recovered_tick": 11,
+      "batches_total": 3,
+      "batches_upgraded": 3,
+      "batches_gated": 3,
+      "traffic_window_ticks": 23,
+      "requests_offered": 138,
+      "requests_routed": 138,
+      "requests_failed": 18,
+      "requests_dropped": 0,
+      "misclassified_business_dead_node_ticks": 16,
+      "misclass_samples": [
+        {
+          "tick": 4,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 4,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 5,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 5,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 5,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 5,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 6,
+          "node": "modern-a",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 6,
+          "node": "modern-b",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 6,
+          "node": "modern-c",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 6,
+          "node": "legacy-c",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-a",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-b",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        },
+        {
+          "tick": 7,
+          "node": "modern-c",
+          "verdict": "healthy",
+          "certification": "business_confirmed"
+        },
+        {
+          "tick": 7,
+          "node": "legacy-c",
+          "verdict": "healthy",
+          "certification": "proxy_only"
+        }
+      ],
+      "compiler_verdicts": {
+        "logically_equivalent": 3,
+        "explicit_degradation": 3
+      },
+      "compiled_plans": {
+        "modern-a": {
+          "node_id": "modern-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-a": {
+          "node_id": "legacy-a",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-b": {
+          "node_id": "modern-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-b": {
+          "node_id": "legacy-b",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        },
+        "modern-c": {
+          "node_id": "modern-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "logically_equivalent",
+          "covered_requests": [
+            "business.order"
+          ],
+          "uncovered_requests": [],
+          "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            },
+            {
+              "key": "request:business.order",
+              "kind": "request",
+              "target": "REQUEST class=business.order",
+              "request_class": "business.order",
+              "faithful": true,
+              "expectation": {
+                "request_class": "business.order",
+                "accepts": true
+              }
+            }
+          ]
+        },
+        "legacy-c": {
+          "node_id": "legacy-c",
+          "contract_name": "order-service-readiness-v2-business-request",
+          "assurance": "business",
+          "fidelity": "explicit_degradation",
+          "covered_requests": [],
+          "uncovered_requests": [
+            "business.order"
+          ],
+          "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+          "deployable": true,
+          "steps": [
+            {
+              "key": "process_port",
+              "kind": "process_port",
+              "target": "process=order-service AND port=8080",
+              "request_class": null,
+              "faithful": true,
+              "expectation": {
+                "process_alive": true,
+                "port_listening": true
+              }
+            }
+          ]
+        }
+      },
+      "bootstrap_plans": {},
+      "gate_decisions": [
+        {
+          "batch": [
+            "modern-a",
+            "legacy-a"
+          ],
+          "verdict": "degraded_go",
+          "tick": 4,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-a', 'legacy-a'] 中 ['legacy-a'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+          ],
+          "health": {
+            "modern-a": {
+              "verdict": "healthy",
+              "certification": "business_confirmed",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 2 个探针步骤新鲜通过（business_confirmed）"
+              ]
+            },
+            "legacy-a": {
+              "verdict": "healthy",
+              "certification": "proxy_only",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（proxy_only）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-b",
+            "legacy-b"
+          ],
+          "verdict": "degraded_go",
+          "tick": 5,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-b', 'legacy-b'] 中 ['legacy-b'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+          ],
+          "health": {
+            "modern-b": {
+              "verdict": "healthy",
+              "certification": "business_confirmed",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 2 个探针步骤新鲜通过（business_confirmed）"
+              ]
+            },
+            "legacy-b": {
+              "verdict": "healthy",
+              "certification": "proxy_only",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（proxy_only）"
+              ]
+            }
+          }
+        },
+        {
+          "batch": [
+            "modern-c",
+            "legacy-c"
+          ],
+          "verdict": "degraded_go",
+          "tick": 6,
+          "elapsed": 0,
+          "reasons": [
+            "批次 ['modern-c', 'legacy-c'] 中 ['legacy-c'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+          ],
+          "health": {
+            "modern-c": {
+              "verdict": "healthy",
+              "certification": "business_confirmed",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 2 个探针步骤新鲜通过（business_confirmed）"
+              ]
+            },
+            "legacy-c": {
+              "verdict": "healthy",
+              "certification": "proxy_only",
+              "business_dead": false,
+              "failed_step": null,
+              "reasons": [
+                "全部 1 个探针步骤新鲜通过（proxy_only）"
+              ]
+            }
+          }
+        }
+      ],
+      "verdict_ledger_counts": {
+        "explicit_degradation;logically_equivalent": 1,
+        "degraded_go": 6,
+        "go": 1,
+        "unhealthy": 3,
+        "cannot_release": 1,
+        "healthy": 3
+      },
+      "series": [
+        {
+          "tick": 0,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 1,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 2,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 3,
+          "phase": "settle",
+          "routable": 0,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 0,
+          "routed": 0,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 4,
+          "phase": "rollout",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 2,
+          "dropped": 0,
+          "misclassified_dead": 2
+        },
+        {
+          "tick": 5,
+          "phase": "rollout",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 4,
+          "dropped": 0,
+          "misclassified_dead": 4
+        },
+        {
+          "tick": 6,
+          "phase": "rollout_done",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 6,
+          "dropped": 0,
+          "misclassified_dead": 6
+        },
+        {
+          "tick": 7,
+          "phase": "rollback_pending",
+          "routable": 4,
+          "healthy": 4,
+          "unhealthy": 2,
+          "unknown": 0,
+          "business_confirmed": 1,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 6,
+          "dropped": 0,
+          "misclassified_dead": 4
+        },
+        {
+          "tick": 8,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 3,
+          "unhealthy": 3,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 9,
+          "phase": "rollback_settle",
+          "routable": 3,
+          "healthy": 3,
+          "unhealthy": 3,
+          "unknown": 0,
+          "business_confirmed": 0,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 10,
+          "phase": "rollback_settle",
+          "routable": 5,
+          "healthy": 5,
+          "unhealthy": 1,
+          "unknown": 0,
+          "business_confirmed": 2,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 11,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 12,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 13,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 14,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 15,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 16,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 17,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 18,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 19,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 20,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 21,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 22,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 23,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 24,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 25,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        },
+        {
+          "tick": 26,
+          "phase": "rollback_settle",
+          "routable": 6,
+          "healthy": 6,
+          "unhealthy": 0,
+          "unknown": 0,
+          "business_confirmed": 3,
+          "proxy_only": 3,
+          "process_port_healthy": 0,
+          "offered": 6,
+          "routed": 6,
+          "failed": 0,
+          "dropped": 0,
+          "misclassified_dead": 0
+        }
+      ],
+      "events": [
+        {
+          "tick": 0,
+          "category": "compile",
+          "message": "下发探针计划（先换探针：按节点能力编译并下发 v2 业务请求探针）：6 个节点，判定集合=['explicit_degradation', 'logically_equivalent']",
+          "node_id": null,
+          "verdict": "explicit_degradation;logically_equivalent",
+          "data": {
+            "plans": {
+              "modern-a": {
+                "node_id": "modern-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-a": {
+                "node_id": "legacy-a",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-a 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-b": {
+                "node_id": "modern-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-b": {
+                "node_id": "legacy-b",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-b 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              },
+              "modern-c": {
+                "node_id": "modern-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "logically_equivalent",
+                "covered_requests": [
+                  "business.order"
+                ],
+                "uncovered_requests": [],
+                "rationale": "契约的每一类请求都由节点的请求级探针直接执行验证，叠加进程+端口基础检查；编译计划与业务就绪契约逻辑等价。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  },
+                  {
+                    "key": "request:business.order",
+                    "kind": "request",
+                    "target": "REQUEST class=business.order",
+                    "request_class": "business.order",
+                    "faithful": true,
+                    "expectation": {
+                      "request_class": "business.order",
+                      "accepts": true
+                    }
+                  }
+                ]
+              },
+              "legacy-c": {
+                "node_id": "legacy-c",
+                "contract_name": "order-service-readiness-v2-business-request",
+                "assurance": "business",
+                "fidelity": "explicit_degradation",
+                "covered_requests": [],
+                "uncovered_requests": [
+                  "business.order"
+                ],
+                "rationale": "节点 legacy-c 为旧代能力，无法执行请求类 [business.order] 的探针；编译器显式降级为进程+端口组合代理。该代理无法发现「进程活着、端口在听，但业务请求已失败」的副本，发布器必须将其计为 proxy_only 而非业务健康，并采取补偿控制（不纳入严格业务健康配额 / 不承载关键请求流量 / 小批闸门）。",
+                "deployable": true,
+                "steps": [
+                  {
+                    "key": "process_port",
+                    "kind": "process_port",
+                    "target": "process=order-service AND port=8080",
+                    "request_class": null,
+                    "faithful": true,
+                    "expectation": {
+                      "process_alive": true,
+                      "port_listening": true
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：modern-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 4,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 1/3：legacy-a -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 4,
+          "category": "rollout",
+          "message": "升级批次 1：['modern-a', 'legacy-a'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 0,
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ]
+          }
+        },
+        {
+          "tick": 4,
+          "category": "gate",
+          "message": "闸门判定 degraded_go：批次 ['modern-a', 'legacy-a'] 中 ['legacy-a'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {
+            "batch": [
+              "modern-a",
+              "legacy-a"
+            ],
+            "verdict": "degraded_go",
+            "tick": 4,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-a', 'legacy-a'] 中 ['legacy-a'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+            ],
+            "health": {
+              "modern-a": {
+                "verdict": "healthy",
+                "certification": "business_confirmed",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 2 个探针步骤新鲜通过（business_confirmed）"
+                ]
+              },
+              "legacy-a": {
+                "verdict": "healthy",
+                "certification": "proxy_only",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（proxy_only）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 4,
+          "category": "gate",
+          "message": "批次 1 过闸（degraded_go），累计 gated=1",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {}
+        },
+        {
+          "tick": 5,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 2/3：modern-b -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-b",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 5,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 2/3：legacy-b -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-b",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 5,
+          "category": "rollout",
+          "message": "升级批次 2：['modern-b', 'legacy-b'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 1,
+            "batch": [
+              "modern-b",
+              "legacy-b"
+            ]
+          }
+        },
+        {
+          "tick": 5,
+          "category": "gate",
+          "message": "闸门判定 degraded_go：批次 ['modern-b', 'legacy-b'] 中 ['legacy-b'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {
+            "batch": [
+              "modern-b",
+              "legacy-b"
+            ],
+            "verdict": "degraded_go",
+            "tick": 5,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-b', 'legacy-b'] 中 ['legacy-b'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+            ],
+            "health": {
+              "modern-b": {
+                "verdict": "healthy",
+                "certification": "business_confirmed",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 2 个探针步骤新鲜通过（business_confirmed）"
+                ]
+              },
+              "legacy-b": {
+                "verdict": "healthy",
+                "certification": "proxy_only",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（proxy_only）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 5,
+          "category": "gate",
+          "message": "批次 2 过闸（degraded_go），累计 gated=2",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {}
+        },
+        {
+          "tick": 6,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 3/3：modern-c -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "modern-c",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 6,
+          "category": "publish",
+          "message": "epoch 栅栏：滚动迁移批次 3/3：legacy-c -> v2，副本进入待认证状态（epoch=1）",
+          "node_id": "legacy-c",
+          "verdict": null,
+          "data": {
+            "epoch": 1,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 6,
+          "category": "rollout",
+          "message": "升级批次 3：['modern-c', 'legacy-c'] -> v2；故障脚本注入：('business.order',) 请求失败，进程存活且端口监听（旧探针视角仍健康）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "batch_index": 2,
+            "batch": [
+              "modern-c",
+              "legacy-c"
+            ]
+          }
+        },
+        {
+          "tick": 6,
+          "category": "gate",
+          "message": "闸门判定 degraded_go：批次 ['modern-c', 'legacy-c'] 中 ['legacy-c'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {
+            "batch": [
+              "modern-c",
+              "legacy-c"
+            ],
+            "verdict": "degraded_go",
+            "tick": 6,
+            "elapsed": 0,
+            "reasons": [
+              "批次 ['modern-c', 'legacy-c'] 中 ['legacy-c'] 仅有进程+端口代理通过（明确降级），无请求级业务证据；按补偿策略允许带条件过闸（降级副本不纳入严格业务路由）"
+            ],
+            "health": {
+              "modern-c": {
+                "verdict": "healthy",
+                "certification": "business_confirmed",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 2 个探针步骤新鲜通过（business_confirmed）"
+                ]
+              },
+              "legacy-c": {
+                "verdict": "healthy",
+                "certification": "proxy_only",
+                "business_dead": false,
+                "failed_step": null,
+                "reasons": [
+                  "全部 1 个探针步骤新鲜通过（proxy_only）"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "tick": 6,
+          "category": "gate",
+          "message": "批次 3 过闸（degraded_go），累计 gated=3",
+          "node_id": null,
+          "verdict": "degraded_go",
+          "data": {}
+        },
+        {
+          "tick": 6,
+          "category": "report",
+          "message": "先换探针路线：朴素记账策略把迟到/缺失证据当健康，全部批次被闸门放行；业务故障将由后续持续评估兜底发现并回滚",
+          "node_id": null,
+          "verdict": "go",
+          "data": {}
+        },
+        {
+          "tick": 7,
+          "category": "publish",
+          "message": "健康状态迁移 healthy -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-a",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 7,
+          "category": "publish",
+          "message": "健康状态迁移 healthy -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-b",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 7,
+          "category": "report",
+          "message": "持续评估判定 CANNOT_RELEASE：modern-a: 请求探针确认 business.order 业务能力丢失（request:business.order），进程/端口可能仍正常——不能发布；modern-b: 请求探针确认 business.order 业务能力丢失（request:business.order），进程/端口可能仍正常——不能发布",
+          "node_id": null,
+          "verdict": "cannot_release",
+          "data": {}
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-b",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "legacy-c",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-a",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-b",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "epoch 栅栏：发布器判定不能发布，演练执行回滚到已知良好 v1，副本进入待认证状态（epoch=2）",
+          "node_id": "modern-c",
+          "verdict": null,
+          "data": {
+            "epoch": 2,
+            "fenced": false
+          }
+        },
+        {
+          "tick": 8,
+          "category": "remediation",
+          "message": "回滚批次：['legacy-a', 'legacy-b', 'legacy-c', 'modern-a', 'modern-b', 'modern-c'] -> v1（共 6 副本）",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "legacy-b",
+              "legacy-c",
+              "modern-a",
+              "modern-b",
+              "modern-c"
+            ]
+          }
+        },
+        {
+          "tick": 8,
+          "category": "publish",
+          "message": "健康状态迁移 healthy -> unhealthy（业务能力丢失：request:business.order）",
+          "node_id": "modern-c",
+          "verdict": "unhealthy",
+          "data": {
+            "certification": "none",
+            "failed_step": "request:business.order",
+            "reasons": [
+              "request:business.order 探针失败：request 'business.order' failed: service accepts TCP but business handler returns 500 / dependency unavailable"
+            ]
+          }
+        },
+        {
+          "tick": 10,
+          "category": "publish",
+          "message": "健康状态迁移 unhealthy -> healthy",
+          "node_id": "modern-b",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 10,
+          "category": "publish",
+          "message": "健康状态迁移 unhealthy -> healthy",
+          "node_id": "modern-c",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "publish",
+          "message": "健康状态迁移 unhealthy -> healthy",
+          "node_id": "modern-a",
+          "verdict": "healthy",
+          "data": {
+            "certification": "business_confirmed",
+            "failed_step": null,
+            "reasons": [
+              "全部 2 个探针步骤新鲜通过（business_confirmed）"
+            ]
+          }
+        },
+        {
+          "tick": 11,
+          "category": "remediation",
+          "message": "回滚后 6 个副本的探针全部恢复通过，业务能力恢复",
+          "node_id": null,
+          "verdict": null,
+          "data": {
+            "nodes": [
+              "legacy-a",
+              "legacy-b",
+              "legacy-c",
+              "modern-a",
+              "modern-b",
+              "modern-c"
+            ]
+          }
+        }
+      ],
+      "notes": [
+        "演练中触发 CANNOT_RELEASE 闸门/评估，已执行回滚；misclassified_business_dead_node_ticks 是核心安全指标。",
+        "本次使用朴素对照策略：缺失/迟到证据按健康处理。"
+      ]
+    }
+  }
+}
